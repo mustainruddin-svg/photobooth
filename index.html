@@ -715,15 +715,29 @@ async function startCamera() {
 
   try {
     if (videoStream) videoStream.getTracks().forEach(t => t.stop());
-    videoStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode, width: { ideal: 1920 }, height: { ideal: 1080 } },
+
+    // Constraint sederhana — hindari penolakan di Chrome mobile
+    const constraints = {
+      video: { facingMode: { ideal: facingMode } },
       audio: false,
-    });
+    };
+
+    videoStream = await navigator.mediaDevices.getUserMedia(constraints);
     video.srcObject = videoStream;
-    await new Promise(resolve => { video.onloadedmetadata = resolve; });
+
+    // Tunggu metadata lalu paksa play (wajib di Chrome mobile)
+    await new Promise((resolve, reject) => {
+      video.onloadedmetadata = resolve;
+      video.onerror = reject;
+      setTimeout(resolve, 3000); // fallback timeout
+    });
+
+    try { await video.play(); } catch(e) { /* autoplay blocked, biasanya ok */ }
+
     btnShutter.disabled = false;
+
   } catch (err) {
-    console.error('Camera error:', err);
+    console.error('Camera error:', err.name, err.message);
     camError.classList.add('show');
   }
 }
@@ -810,16 +824,16 @@ function triggerFlash() {
 }
 
 function mergeCapture() {
-  const W = CFG.OUT_W, H = CFG.OUT_H;
+  const vW = video.videoWidth  || video.clientWidth  || CFG.OUT_W;
+  const vH = video.videoHeight || video.clientHeight || CFG.OUT_H;
+  const W = vW, H = vH;
   captureCanvas.width  = W;
   captureCanvas.height = H;
   const ctx = captureCanvas.getContext('2d');
 
-  const vw = video.videoWidth  || video.clientWidth;
-  const vh = video.videoHeight || video.clientHeight;
-  const sc = Math.max(W / vw, H / vh);
-  const dx = (W - vw * sc) / 2;
-  const dy = (H - vh * sc) / 2;
+  const vw = vW, vh = vH;
+  const sc = 1;
+  const dx = 0, dy = 0;
 
   ctx.save();
   if (facingMode === 'user') {
