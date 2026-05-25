@@ -1096,24 +1096,52 @@ btnModalRetake.addEventListener('click', () => {
    UPLOAD TO GOOGLE APPS SCRIPT
 ═══════════════════════════════════════════ */
 async function uploadToGAS(dataUri) {
-  const base64 = dataUri.split(',')[1];
+  const base64   = dataUri.split(',')[1];
+  const filename = `ArRahmah_${Date.now()}.jpg`;
 
-  const resp = await fetch(CFG.GAS_URL, {
-    method:  'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify({
+  // ── JSONP: satu-satunya cara bypass CORS ke GAS tanpa server proxy ──
+  // Kirim data via GET + <script> tag → GAS balas dengan callback(json)
+  // Batasan: URL panjang (base64 besar). Untuk foto JPEG compressed ini aman.
+  return new Promise((resolve, reject) => {
+    const cbName = `_cb_${Date.now()}_${Math.floor(Math.random()*9999)}`;
+    let   script = null;
+
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error('Timeout 60 detik — cek koneksi internet.'));
+    }, 60000);
+
+    window[cbName] = (data) => {
+      cleanup();
+      if (data && data.success && data.url) {
+        resolve(data.url);
+      } else {
+        reject(new Error((data && data.error) || 'Upload gagal'));
+      }
+    };
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script && script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    // Build URL — GAS doGet menerima semua param via e.parameter
+    const params = new URLSearchParams({
       imageData: base64,
       mimeType:  'image/jpeg',
-      filename:  `ArRahmah_${Date.now()}.jpg`,
-    }),
+      filename:  filename,
+      callback:  cbName,
+    });
+
+    script     = document.createElement('script');
+    script.src = CFG.GAS_URL + '?' + params.toString();
+    script.onerror = () => {
+      cleanup();
+      reject(new Error('Gagal memuat script upload. Cek koneksi.'));
+    };
+    document.head.appendChild(script);
   });
-
-  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-
-  const data = await resp.json();
-  if (!data.success || !data.url) throw new Error(data.error || 'Tidak ada URL dari server');
-
-  return data.url;
 }
 
 
