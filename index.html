@@ -3,16 +3,11 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-  <title>Ar-Rahmah Photobooth</title>
-
-  <!-- Fonts -->
+  <title>Photobooth — SDIT Ar-Rahmah Makassar</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-
-  <!-- QRCode.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
-    /* ─── TOKENS ─── */
     :root {
       --sky:      #00A8E8;
       --sky-dk:   #007BB5;
@@ -25,120 +20,103 @@
       --ink-lt:   #1A3548;
       --muted:    #6B8FA6;
       --surface:  #F2F8FC;
-      --glass:    rgba(255,255,255,.08);
+      --ease-out: cubic-bezier(.22,1,.36,1);
       --font-d:   'Playfair Display', serif;
       --font-b:   'Plus Jakarta Sans', sans-serif;
-      --ease-out: cubic-bezier(.22,1,.36,1);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--ink); font-family: var(--font-b); -webkit-font-smoothing: antialiased; }
-
-    /* ─── SCREEN MANAGER ─── */
-    .screen {
-      position: fixed; inset: 0;
+    html, body {
       width: 100%; height: 100%;
-      display: none;
+      overflow: hidden;
+      background: var(--ink);
+      font-family: var(--font-b);
+      -webkit-font-smoothing: antialiased;
     }
+
+    /* ── SCREENS ── */
+    .screen { position: fixed; inset: 0; display: none; }
     .screen.active { display: flex; }
 
-    /* ════════════════════════════════════════
+    /* ════════════════════════════
        SCREEN 1 — FRAME SELECTION
-    ════════════════════════════════════════ */
+    ════════════════════════════ */
     #screen-select {
       flex-direction: column;
       background: var(--ink);
       overflow: hidden;
       position: relative;
     }
-
-    /* Decorative BG mesh */
     #screen-select::before {
       content: '';
-      position: absolute;
-      top: -30%; right: -20%;
+      position: absolute; top: -30%; right: -20%;
       width: 700px; height: 700px;
-      background: radial-gradient(circle, rgba(0,168,232,.18) 0%, transparent 65%);
+      background: radial-gradient(circle, rgba(0,168,232,.15) 0%, transparent 65%);
       pointer-events: none;
     }
     #screen-select::after {
       content: '';
-      position: absolute;
-      bottom: -20%; left: -15%;
+      position: absolute; bottom: -20%; left: -15%;
       width: 500px; height: 500px;
-      background: radial-gradient(circle, rgba(212,167,48,.12) 0%, transparent 65%);
+      background: radial-gradient(circle, rgba(212,167,48,.1) 0%, transparent 65%);
       pointer-events: none;
     }
 
     /* Header */
     #sel-header {
       flex-shrink: 0;
-      padding: 28px 40px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      padding: 24px 36px 14px;
+      display: flex; align-items: center; justify-content: space-between;
       position: relative; z-index: 2;
     }
-    #sel-header .branding { display: flex; align-items: center; gap: 14px; }
-    #sel-header .logo-pill {
-      background: linear-gradient(135deg, var(--sky) 0%, var(--sky-dk) 100%);
-      border-radius: 12px;
-      width: 44px; height: 44px;
+    .branding { display: flex; align-items: center; gap: 14px; }
+    .logo-pill {
+      background: linear-gradient(135deg, var(--sky), var(--sky-dk));
+      border-radius: 12px; width: 44px; height: 44px;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 6px 20px var(--sky-glow);
-      flex-shrink: 0;
+      box-shadow: 0 6px 20px var(--sky-glow); flex-shrink: 0;
     }
-    #sel-header .logo-pill svg { width: 24px; height: 24px; fill: white; }
-    #sel-header .brand-text h1 {
-      font-family: var(--font-d); font-size: 1.2rem; color: white; line-height: 1.1;
-    }
-    #sel-header .brand-text p { font-size: .72rem; color: var(--muted); letter-spacing: .05em; margin-top: 2px; }
-    #sel-header .event-chip {
-      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dk) 100%);
-      color: white; font-size: .7rem; font-weight: 700;
-      padding: 7px 16px; border-radius: 20px; letter-spacing: .06em; text-transform: uppercase;
+    .logo-pill svg { width: 24px; height: 24px; fill: white; }
+    .brand-text h1 { font-family: var(--font-d); font-size: 1.15rem; color: white; line-height: 1.1; }
+    .brand-text p  { font-size: .7rem; color: var(--muted); letter-spacing: .05em; margin-top: 2px; }
+    .event-chip {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dk));
+      color: white; font-size: .68rem; font-weight: 700;
+      padding: 7px 15px; border-radius: 20px;
+      letter-spacing: .06em; text-transform: uppercase;
       box-shadow: 0 4px 14px rgba(212,167,48,.4);
     }
 
-    /* Title area */
+    /* Title */
     #sel-title {
-      flex-shrink: 0;
-      padding: 0 40px 20px;
+      flex-shrink: 0; padding: 0 36px 18px;
       position: relative; z-index: 2;
     }
     #sel-title h2 {
       font-family: var(--font-d);
-      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
-      color: white;
-      line-height: 1.15;
+      font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+      color: white; line-height: 1.15;
     }
     #sel-title h2 em { font-style: normal; color: var(--sky); }
-    #sel-title p { color: var(--muted); font-size: .88rem; margin-top: 6px; }
+    #sel-title p { color: var(--muted); font-size: .85rem; margin-top: 5px; }
 
-    /* Frame grid */
+    /* Grid */
     #frame-grid-wrap {
-      flex: 1;
-      padding: 0 40px;
-      overflow-y: auto;
-      overflow-x: hidden;
+      flex: 1; padding: 0 36px;
+      overflow-y: auto; overflow-x: hidden;
       position: relative; z-index: 2;
-      /* Hide scrollbar */
       scrollbar-width: none;
     }
     #frame-grid-wrap::-webkit-scrollbar { display: none; }
-
     #frame-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 16px;
-      padding-bottom: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 14px; padding-bottom: 16px;
     }
 
     /* Frame card */
     .frame-card {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
+      position: relative; border-radius: 16px; overflow: hidden;
       cursor: pointer;
       border: 2.5px solid rgba(255,255,255,.08);
       transition: transform .25s var(--ease-out), border-color .2s, box-shadow .25s;
@@ -158,11 +136,8 @@
     }
     .frame-card img {
       position: absolute; inset: 0;
-      width: 100%; height: 100%;
-      object-fit: cover;
+      width: 100%; height: 100%; object-fit: cover;
     }
-
-    /* No-frame card */
     .frame-card.no-frame {
       background: linear-gradient(135deg, rgba(0,168,232,.07), rgba(0,168,232,.03));
       border-style: dashed;
@@ -171,25 +146,18 @@
       display: flex; flex-direction: column; align-items: center; gap: 10px;
       color: var(--muted);
     }
-    .frame-card.no-frame .nf-icon { font-size: 2.4rem; }
-    .frame-card.no-frame .nf-label { font-size: .82rem; font-weight: 600; letter-spacing: .04em; }
-
-    /* Card label bottom */
+    .frame-card.no-frame .nf-icon { font-size: 2.2rem; }
+    .frame-card.no-frame .nf-label { font-size: .8rem; font-weight: 600; letter-spacing: .04em; }
     .frame-card .card-label {
       position: absolute; bottom: 0; left: 0; right: 0;
-      padding: 24px 14px 12px;
-      background: linear-gradient(to top, rgba(0,0,0,.7) 0%, transparent 100%);
-      color: white;
-      font-size: .78rem; font-weight: 600;
-      letter-spacing: .04em;
-      text-align: center;
+      padding: 22px 12px 10px;
+      background: linear-gradient(to top, rgba(0,0,0,.72) 0%, transparent 100%);
+      color: white; font-size: .76rem; font-weight: 600;
+      letter-spacing: .04em; text-align: center;
     }
-
-    /* Selected badge */
     .frame-card .sel-badge {
       position: absolute; top: 10px; right: 10px;
-      background: var(--sky);
-      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--sky); width: 26px; height: 26px; border-radius: 50%;
       display: none; align-items: center; justify-content: center;
       box-shadow: 0 3px 10px var(--sky-glow);
     }
@@ -198,432 +166,321 @@
 
     /* CTA bar */
     #sel-cta {
-      flex-shrink: 0;
-      padding: 16px 40px 28px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
+      flex-shrink: 0; padding: 14px 36px 26px;
+      display: flex; align-items: center; gap: 16px;
       position: relative; z-index: 2;
       border-top: 1px solid rgba(255,255,255,.06);
       background: linear-gradient(to top, rgba(11,31,46,.95) 0%, transparent 100%);
     }
-    #sel-cta .selection-info {
-      flex: 1;
-      color: var(--muted);
-      font-size: .85rem;
-    }
-    #sel-cta .selection-info strong { color: white; display: block; font-size: 1rem; }
-
+    #sel-cta .selection-info { flex: 1; color: var(--muted); font-size: .83rem; }
+    #sel-cta .selection-info strong { color: white; display: block; font-size: .97rem; }
     #btn-start-session {
-      padding: 16px 36px;
-      background: linear-gradient(135deg, var(--sky) 0%, var(--sky-dk) 100%);
-      color: white;
-      border: none;
-      border-radius: 14px;
-      font-family: var(--font-b);
-      font-size: 1rem; font-weight: 700;
-      cursor: pointer;
-      display: flex; align-items: center; gap: 10px;
+      padding: 15px 34px;
+      background: linear-gradient(135deg, var(--sky), var(--sky-dk));
+      color: white; border: none; border-radius: 14px;
+      font-family: var(--font-b); font-size: .97rem; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; gap: 10px;
       box-shadow: 0 8px 28px var(--sky-glow);
       transition: transform .2s var(--ease-out), box-shadow .2s, opacity .2s;
-      white-space: nowrap;
-      letter-spacing: .02em;
+      white-space: nowrap; letter-spacing: .02em;
     }
     #btn-start-session:hover { transform: translateY(-2px); box-shadow: 0 12px 36px var(--sky-glow); }
     #btn-start-session:active { transform: scale(.97); }
     #btn-start-session:disabled { opacity: .4; cursor: not-allowed; transform: none; }
-    #btn-start-session .arrow { font-size: 1.2rem; transition: transform .2s; }
+    #btn-start-session .arrow { font-size: 1.1rem; transition: transform .2s; }
     #btn-start-session:not(:disabled):hover .arrow { transform: translateX(4px); }
 
-
-    /* ════════════════════════════════════════
-       SCREEN 2 — CAMERA SESSION (FULLSCREEN)
-    ════════════════════════════════════════ */
+    /* ════════════════════════════
+       SCREEN 2 — CAMERA
+    ════════════════════════════ */
     #screen-camera {
       flex-direction: column;
-      background: black;
-      position: relative;
+      background: black; position: relative;
     }
-
-    /* VIDEO fills entire screen */
     #video {
       position: absolute; inset: 0;
       width: 100%; height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1); /* mirror */
-      z-index: 1;
+      object-fit: cover; transform: scaleX(-1); z-index: 1;
     }
-
-    /* Frame PNG on top of video */
     #frame-live {
       position: absolute; inset: 0;
       width: 100%; height: 100%;
-      object-fit: fill;
-      pointer-events: none;
-      z-index: 3;
+      object-fit: fill; pointer-events: none; z-index: 3;
     }
 
-    /* ── Top HUD ── */
+    /* Top HUD */
     #cam-top-hud {
-      position: absolute; top: 0; left: 0; right: 0;
-      z-index: 10;
-      padding: 20px 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+      padding: 20px 26px;
+      display: flex; align-items: center; justify-content: space-between;
       background: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, transparent 100%);
     }
     #cam-frame-badge {
-      background: rgba(0,0,0,.5);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,.15);
-      border-radius: 30px;
-      padding: 7px 16px;
-      color: white;
-      font-size: .78rem; font-weight: 600;
+      background: rgba(0,0,0,.5); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.15); border-radius: 30px;
+      padding: 7px 16px; color: white; font-size: .76rem; font-weight: 600;
       display: flex; align-items: center; gap: 7px;
     }
     #cam-frame-badge .dot {
       width: 8px; height: 8px; border-radius: 50%;
-      background: var(--sky);
-      box-shadow: 0 0 6px var(--sky-glow);
+      background: var(--sky); box-shadow: 0 0 6px var(--sky-glow);
     }
-
     #btn-back {
-      background: rgba(0,0,0,.5);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,.15);
-      border-radius: 30px;
-      padding: 8px 18px;
-      color: rgba(255,255,255,.85);
-      font-family: var(--font-b);
-      font-size: .8rem; font-weight: 600;
-      cursor: pointer;
-      display: flex; align-items: center; gap: 7px;
+      background: rgba(0,0,0,.5); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.15); border-radius: 30px;
+      padding: 8px 18px; color: rgba(255,255,255,.85);
+      font-family: var(--font-b); font-size: .78rem; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
       transition: background .2s, color .2s;
     }
     #btn-back:hover { background: rgba(255,255,255,.15); color: white; }
 
-    /* ── Countdown overlay ── */
+    /* Countdown */
     #countdown {
-      position: absolute; inset: 0;
-      z-index: 20;
+      position: absolute; inset: 0; z-index: 20;
       display: flex; align-items: center; justify-content: center;
       pointer-events: none;
     }
     #countdown-num {
       font-family: var(--font-d);
-      font-size: min(30vw, 28vh);
-      font-weight: 900;
-      color: white;
-      text-shadow:
-        0 0 60px rgba(0,168,232,.9),
-        0 0 120px rgba(0,168,232,.5),
-        0 4px 30px rgba(0,0,0,.6);
-      opacity: 0;
-      transform: scale(1.6);
+      font-size: min(30vw, 28vh); font-weight: 900; color: white;
+      text-shadow: 0 0 60px rgba(0,168,232,.9), 0 0 120px rgba(0,168,232,.5), 0 4px 30px rgba(0,0,0,.6);
+      opacity: 0; transform: scale(1.6);
       transition: opacity .2s, transform .3s var(--ease-out);
     }
     #countdown-num.show { opacity: 1; transform: scale(1); }
 
     /* Flash */
     #flash {
-      position: absolute; inset: 0;
-      background: white; opacity: 0;
-      z-index: 25; pointer-events: none;
-      transition: opacity .12s;
+      position: absolute; inset: 0; background: white; opacity: 0;
+      z-index: 25; pointer-events: none; transition: opacity .12s;
     }
     #flash.pop { opacity: 1; }
 
-    /* ── Bottom controls bar ── */
+    /* Bottom controls */
     #cam-controls {
-      position: absolute; bottom: 0; left: 0; right: 0;
-      z-index: 10;
-      padding: 24px 40px 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 32px;
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 10;
+      padding: 22px 40px 34px;
+      display: flex; align-items: center; justify-content: center; gap: 32px;
       background: linear-gradient(to top, rgba(0,0,0,.65) 0%, transparent 100%);
     }
-
-    /* Shutter button */
     #btn-shutter {
-      width: 82px; height: 82px;
-      border-radius: 50%;
-      background: white;
-      border: none;
-      cursor: pointer;
-      position: relative;
-      display: flex; align-items: center; justify-content: center;
+      width: 80px; height: 80px; border-radius: 50%;
+      background: white; border: none; cursor: pointer;
+      position: relative; display: flex; align-items: center; justify-content: center;
       box-shadow: 0 0 0 5px rgba(255,255,255,.3), 0 8px 30px rgba(0,0,0,.4);
-      transition: transform .15s, box-shadow .15s;
-      flex-shrink: 0;
+      transition: transform .15s, box-shadow .15s; flex-shrink: 0;
     }
-    #btn-shutter:hover { transform: scale(1.06); box-shadow: 0 0 0 6px rgba(255,255,255,.4), 0 12px 36px rgba(0,0,0,.5); }
+    #btn-shutter:hover { transform: scale(1.06); }
     #btn-shutter:active { transform: scale(.94); }
     #btn-shutter:disabled { opacity: .5; cursor: not-allowed; transform: none; }
     #btn-shutter::after {
       content: '';
-      position: absolute;
-      width: 66px; height: 66px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--sky) 0%, var(--sky-dk) 100%);
+      position: absolute; width: 64px; height: 64px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--sky), var(--sky-dk));
       box-shadow: inset 0 2px 6px rgba(255,255,255,.3);
     }
-    /* Camera icon inside shutter */
-    #btn-shutter .shutter-icon {
-      position: relative; z-index: 2; pointer-events: none;
-      font-size: 1.6rem;
-    }
-
-    /* Side buttons (timer / change frame) */
+    #btn-shutter .shutter-icon { position: relative; z-index: 2; pointer-events: none; font-size: 1.5rem; }
     .cam-side-btn {
       display: flex; flex-direction: column; align-items: center; gap: 6px;
-      color: rgba(255,255,255,.8);
-      cursor: pointer;
-      border: none; background: none;
-      font-family: var(--font-b);
+      color: rgba(255,255,255,.8); cursor: pointer;
+      border: none; background: none; font-family: var(--font-b);
       transition: color .2s, transform .2s;
     }
     .cam-side-btn:hover { color: white; transform: scale(1.07); }
     .cam-side-btn .sb-icon {
-      width: 48px; height: 48px;
-      border-radius: 50%;
-      background: rgba(255,255,255,.15);
-      backdrop-filter: blur(6px);
+      width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(255,255,255,.15); backdrop-filter: blur(6px);
       border: 1px solid rgba(255,255,255,.2);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.3rem;
+      display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
       transition: background .2s;
     }
     .cam-side-btn:hover .sb-icon { background: rgba(255,255,255,.25); }
-    .cam-side-btn .sb-label { font-size: .68rem; font-weight: 600; letter-spacing: .04em; }
+    .cam-side-btn .sb-label { font-size: .66rem; font-weight: 600; letter-spacing: .04em; }
 
-    /* Timer chip */
-    #timer-chip {
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, calc(-50% + 58px));
-      background: rgba(0,0,0,.55);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 20px;
-      padding: 5px 14px;
-      color: rgba(255,255,255,.7);
-      font-size: .72rem; font-weight: 600;
-      letter-spacing: .05em;
-      pointer-events: none;
-      transition: opacity .3s;
-    }
-
-    /* ── Camera access error ── */
+    /* Camera error */
     #cam-error {
       position: absolute; inset: 0; z-index: 30;
       background: var(--ink);
-      display: none;
-      flex-direction: column;
+      display: none; flex-direction: column;
       align-items: center; justify-content: center;
       gap: 14px; text-align: center; padding: 40px;
     }
     #cam-error.show { display: flex; }
-    #cam-error .err-icon { font-size: 3.5rem; }
-    #cam-error h3 { font-family: var(--font-d); font-size: 1.5rem; color: white; }
-    #cam-error p { color: var(--muted); font-size: .9rem; max-width: 300px; line-height: 1.6; }
+    #cam-error .err-icon { font-size: 3.2rem; }
+    #cam-error h3 { font-family: var(--font-d); font-size: 1.4rem; color: white; }
+    #cam-error p { color: var(--muted); font-size: .88rem; max-width: 300px; line-height: 1.6; }
     #btn-retry-cam {
-      margin-top: 8px;
-      padding: 12px 28px;
-      border-radius: 30px;
-      background: var(--sky);
-      color: white; border: none;
-      font-family: var(--font-b); font-size: .9rem; font-weight: 600;
-      cursor: pointer;
+      margin-top: 8px; padding: 12px 28px; border-radius: 30px;
+      background: var(--sky); color: white; border: none;
+      font-family: var(--font-b); font-size: .88rem; font-weight: 600; cursor: pointer;
     }
 
-
-    /* ════════════════════════════════════════
+    /* ════════════════════════════
        RESULT MODAL
-    ════════════════════════════════════════ */
+    ════════════════════════════ */
     #modal-overlay {
       position: fixed; inset: 0;
-      background: rgba(0,0,0,.75);
-      backdrop-filter: blur(12px);
-      z-index: 200;
-      display: none;
-      align-items: center; justify-content: center;
-      padding: 24px;
+      background: rgba(0,0,0,.78); backdrop-filter: blur(14px);
+      z-index: 200; display: none;
+      align-items: center; justify-content: center; padding: 20px;
     }
     #modal-overlay.open { display: flex; }
-
     #modal {
-      background: white;
-      border-radius: 24px;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      max-width: 740px; width: 100%;
-      max-height: calc(100vh - 48px);
-      box-shadow: 0 30px 80px rgba(0,0,0,.4);
+      background: white; border-radius: 22px; overflow: hidden;
+      display: grid; grid-template-columns: 250px 1fr;
+      max-width: 720px; width: 100%;
+      max-height: calc(100vh - 40px);
+      box-shadow: 0 30px 80px rgba(0,0,0,.5);
       animation: popIn .35s var(--ease-out);
     }
-    @keyframes popIn { from { opacity:0; transform: scale(.94) translateY(20px); } to { opacity:1; transform: none; } }
-
-    /* Photo pane */
+    @keyframes popIn {
+      from { opacity:0; transform: scale(.93) translateY(20px); }
+      to   { opacity:1; transform: none; }
+    }
     #modal-photo {
-      background: var(--ink);
-      position: relative; overflow: hidden;
+      background: var(--ink); position: relative; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
     }
-    #result-img {
-      width: 100%; height: 100%;
-      object-fit: cover; display: block;
-    }
+    #result-img { width: 100%; height: 100%; object-fit: cover; display: block; }
     #modal-photo::after {
       content: '';
       position: absolute; inset: 0;
       background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,.4) 100%);
       pointer-events: none;
     }
-
-    /* Info pane */
     #modal-info {
-      padding: 30px 26px;
-      display: flex; flex-direction: column; gap: 18px;
+      padding: 28px 24px;
+      display: flex; flex-direction: column; gap: 16px;
       overflow-y: auto;
     }
     #modal-info h2 {
-      font-family: var(--font-d);
-      font-size: 1.45rem; color: var(--ink); line-height: 1.2;
+      font-family: var(--font-d); font-size: 1.35rem; color: var(--ink); line-height: 1.2;
     }
-    #modal-info .subtitle {
-      font-size: .82rem; color: var(--muted); line-height: 1.6; margin-top: -10px;
-    }
+    #modal-info .subtitle { font-size: .8rem; color: var(--muted); line-height: 1.6; margin-top: -8px; }
 
     /* QR section */
-    #qr-section {
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-    }
+    #qr-section { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     #qr-box {
-      width: 156px; height: 156px;
+      width: 152px; height: 152px;
       background: var(--surface);
-      border: 2px dashed rgba(0,168,232,.3);
-      border-radius: 16px;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
+      border: 2px dashed rgba(0,168,232,.3); border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
-    #qr-box canvas { border-radius: 10px; }
-    .qr-caption {
-      font-size: .75rem; color: var(--muted);
-      text-align: center; max-width: 180px; line-height: 1.5;
-    }
+    #qr-box canvas { border-radius: 8px; }
+    .qr-caption { font-size: .73rem; color: var(--muted); text-align: center; max-width: 170px; line-height: 1.5; }
     .qr-caption strong { color: var(--sky); }
 
     /* Spinner */
-    #qr-loading {
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-    }
+    #qr-loading { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .spin {
-      width: 40px; height: 40px;
-      border: 3px solid rgba(0,168,232,.2);
-      border-top-color: var(--sky);
-      border-radius: 50%;
-      animation: rotate .75s linear infinite;
+      width: 38px; height: 38px;
+      border: 3px solid rgba(0,168,232,.2); border-top-color: var(--sky);
+      border-radius: 50%; animation: spin .7s linear infinite;
     }
-    @keyframes rotate { to { transform: rotate(360deg); } }
-    .spin-txt { font-size: .78rem; color: var(--muted); font-weight: 500; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin-txt { font-size: .74rem; color: var(--muted); font-weight: 500; }
 
-    /* Error box */
+    /* Upload error */
     #upload-error {
-      background: #FFF0F0; border: 1px solid #FFB3B3;
+      display: none; background: #FFF0F0; border: 1px solid #FFD0D0;
       border-radius: 10px; padding: 10px 14px;
-      font-size: .78rem; color: #B22222;
-      display: none;
+      color: #C0392B; font-size: .78rem; line-height: 1.5; text-align: center;
     }
     #upload-error.show { display: block; }
 
-    /* Modal actions */
-    #modal-actions { display: flex; gap: 10px; }
+    /* Modal buttons */
+    #modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
     .m-btn {
-      flex: 1; padding: 13px 0;
-      border-radius: 12px; border: none;
+      padding: 12px 16px; border-radius: 12px; border: none;
       font-family: var(--font-b); font-size: .88rem; font-weight: 600;
       cursor: pointer; transition: transform .15s, opacity .15s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
     }
     .m-btn:hover { transform: translateY(-1px); }
-    #btn-modal-close { background: var(--surface); color: var(--muted); }
-    #btn-modal-close:hover { background: #E5EFF5; color: var(--ink); }
+    .m-btn:active { transform: scale(.97); }
     #btn-modal-retake {
-      background: linear-gradient(135deg, var(--sky) 0%, var(--sky-dk) 100%);
-      color: white;
-      box-shadow: 0 4px 14px var(--sky-glow);
+      background: linear-gradient(135deg, var(--sky), var(--sky-dk));
+      color: white; box-shadow: 0 6px 20px var(--sky-glow);
+    }
+    #btn-modal-close {
+      background: var(--surface); color: var(--muted);
     }
 
-    /* ─── Hidden canvas ─── */
+    /* Transition cover */
+    #transition-cover {
+      position: fixed; inset: 0; z-index: 500;
+      background: var(--ink); pointer-events: none; opacity: 0;
+    }
+    #transition-cover.fade-in { animation: coverIn .28s ease forwards; }
+    #transition-cover.fade-out { animation: coverOut .3s ease forwards; }
+    @keyframes coverIn  { to   { opacity: 1; } }
+    @keyframes coverOut { from { opacity: 1; } to { opacity: 0; } }
+
     #capture-canvas { display: none; }
 
-    /* ─── Transition overlay (screen switch) ─── */
-    #transition-cover {
-      position: fixed; inset: 0; z-index: 150;
-      background: var(--ink);
-      opacity: 0; pointer-events: none;
-      transition: opacity .3s;
+    /* Responsive — portrait/mobile */
+    @media (max-width: 600px) {
+      #sel-header { padding: 16px 18px 10px; }
+      #sel-title  { padding: 0 18px 14px; }
+      #frame-grid-wrap { padding: 0 18px; }
+      #sel-cta { padding: 12px 18px 22px; flex-wrap: wrap; }
+      #sel-cta .selection-info { width: 100%; }
+      #btn-start-session { width: 100%; justify-content: center; }
+      #modal { grid-template-columns: 1fr; grid-template-rows: 200px 1fr; }
+      #modal-photo { min-height: 200px; }
     }
-    #transition-cover.fade-in  { opacity: 1; pointer-events: all; }
-    #transition-cover.fade-out { opacity: 0; pointer-events: none; }
+    @media (max-width: 420px) {
+      #frame-grid { grid-template-columns: repeat(2, 1fr); }
+    }
   </style>
 </head>
 <body>
 
-<!-- ══════════════════════════════════════════
+<!-- ══════════════════════════════
      SCREEN 1 — FRAME SELECTION
-══════════════════════════════════════════ -->
+══════════════════════════════ -->
 <div id="screen-select" class="screen active">
 
-  <header id="sel-header">
+  <div id="sel-header">
     <div class="branding">
       <div class="logo-pill">
-        <svg viewBox="0 0 24 24"><path d="M9 3L7.17 5H4C2.9 5 2 5.9 2 7v13c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.17L15 3H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.65 0-3 1.35-3 3s1.35 3 3 3 3-1.35 3-3-1.35-3-3-3z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
       </div>
       <div class="brand-text">
         <h1>Ar-Rahmah Photobooth</h1>
-        <p>Smart Teacher Bootcamp 2026 · Mamuju</p>
+        <p>SDIT AR-RAHMAH MAKASSAR</p>
       </div>
     </div>
-    <div class="event-chip">📸 Abadikan Momen</div>
-  </header>
+    <div class="event-chip">📸 Sesi Foto</div>
+  </div>
 
   <div id="sel-title">
-    <h2>Pilih <em>Frame</em> Fotomu</h2>
-    <p>Tap salah satu frame di bawah, lalu tekan Mulai Sesi Foto</p>
+    <h2>Pilih <em>Frame</em> Favoritmu</h2>
+    <p>Tap salah satu frame, lalu mulai sesi foto</p>
   </div>
 
   <div id="frame-grid-wrap">
     <div id="frame-grid">
 
-      <!-- ═══ NO FRAME ═══ -->
+      <!-- Tanpa Frame -->
       <div class="frame-card no-frame" data-frame="" data-label="Tanpa Frame">
         <div class="nf-inner">
-          <span class="nf-icon">🚫</span>
+          <span class="nf-icon">🖼️</span>
           <span class="nf-label">Tanpa Frame</span>
         </div>
-        <div class="sel-badge">
-          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-        </div>
-      </div>
-
-      <!-- ═══ FRAME 1 ═══
-           Ganti src dengan path file PNG frame kamu.
-           File harus berupa PNG transparan (background kosong di area wajah).
-           Rekomendasi ukuran: 1920×1080px (landscape) atau 1080×1920px (portrait).
-      ═══════════════════ -->
-      <div class="frame-card" data-frame="frames/frame_biru.png" data-label="Classic Blue">
-        <img src="frames/frame_biru.png" alt="Classic Blue"
-          onerror="this.parentElement.style.background='linear-gradient(135deg,#003d57,#00A8E8)';this.style.display='none'"/>
-        <div class="card-label">Classic Blue</div>
         <div class="sel-badge"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
       </div>
 
-      <!-- ═══ FRAME 2 ═══ -->
+      <!-- Frame 1 -->
+      <div class="frame-card" data-frame="frames/frame_arrahmah.png" data-label="Ar-Rahmah Classic">
+        <img src="frames/frame_arrahmah.png" alt="Ar-Rahmah Classic"
+          onerror="this.parentElement.style.background='linear-gradient(135deg,#007BB5,#00A8E8)';this.style.display='none'"/>
+        <div class="card-label">Ar-Rahmah Classic</div>
+        <div class="sel-badge"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+      </div>
+
+      <!-- Frame 2 -->
       <div class="frame-card" data-frame="frames/frame_gold.png" data-label="Gold Elegant">
         <img src="frames/frame_gold.png" alt="Gold Elegant"
           onerror="this.parentElement.style.background='linear-gradient(135deg,#4a2e00,#D4A730)';this.style.display='none'"/>
@@ -631,11 +488,11 @@
         <div class="sel-badge"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
       </div>
 
-      <!-- ═══ FRAME 3 ═══ -->
-      <div class="frame-card" data-frame="frames/frame_bootcamp.png" data-label="Bootcamp 2026">
-        <img src="frames/frame_bootcamp.png" alt="Bootcamp 2026"
+      <!-- Frame 3 -->
+      <div class="frame-card" data-frame="frames/frame_islamic.png" data-label="Islamic Theme">
+        <img src="frames/frame_islamic.png" alt="Islamic Theme"
           onerror="this.parentElement.style.background='linear-gradient(135deg,#0B1F2E,#1A3548)';this.style.display='none'"/>
-        <div class="card-label">Bootcamp 2026</div>
+        <div class="card-label">Islamic Theme</div>
         <div class="sel-badge"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
       </div>
 
@@ -657,18 +514,14 @@
 </div>
 
 
-<!-- ══════════════════════════════════════════
-     SCREEN 2 — FULLSCREEN CAMERA SESSION
-══════════════════════════════════════════ -->
+<!-- ══════════════════════════════
+     SCREEN 2 — CAMERA
+══════════════════════════════ -->
 <div id="screen-camera" class="screen">
 
-  <!-- Live video -->
   <video id="video" autoplay playsinline muted></video>
-
-  <!-- Frame overlay on camera -->
   <img id="frame-live" src="" alt="" style="display:none"/>
 
-  <!-- Top HUD -->
   <div id="cam-top-hud">
     <button id="btn-back">← Ganti Frame</button>
     <div id="cam-frame-badge">
@@ -677,68 +530,54 @@
     </div>
   </div>
 
-  <!-- Countdown -->
-  <div id="countdown">
-    <div id="countdown-num"></div>
-  </div>
-
-  <!-- Flash -->
+  <div id="countdown"><div id="countdown-num"></div></div>
   <div id="flash"></div>
 
-  <!-- Bottom controls -->
   <div id="cam-controls">
-    <!-- Left: Change timer -->
     <button class="cam-side-btn" id="btn-timer-toggle" title="Ganti timer">
       <span class="sb-icon" id="timer-icon">3</span>
       <span class="sb-label">Detik</span>
     </button>
-
-    <!-- Center: Shutter -->
     <button id="btn-shutter" title="Ambil Foto">
       <span class="shutter-icon">📸</span>
     </button>
-
-    <!-- Right: Flip camera -->
     <button class="cam-side-btn" id="btn-flip" title="Balik kamera">
       <span class="sb-icon">🔄</span>
       <span class="sb-label">Balik</span>
     </button>
   </div>
 
-  <!-- Camera error -->
   <div id="cam-error">
     <div class="err-icon">🚫</div>
     <h3>Kamera Tidak Bisa Diakses</h3>
-    <p>Izinkan akses kamera di browser kamu, lalu coba lagi.</p>
+    <p>Izinkan akses kamera di browser, lalu coba lagi.</p>
     <button id="btn-retry-cam">Coba Lagi</button>
   </div>
 
 </div>
 
 
-<!-- ══════════════════════════════════════════
+<!-- ══════════════════════════════
      RESULT MODAL
-══════════════════════════════════════════ -->
+══════════════════════════════ -->
 <div id="modal-overlay">
   <div id="modal">
 
-    <!-- Left: photo -->
     <div id="modal-photo">
       <img id="result-img" src="" alt="Hasil Foto"/>
     </div>
 
-    <!-- Right: QR + actions -->
     <div id="modal-info">
       <div>
         <h2>Foto Kamu Siap! 🎉</h2>
-        <p class="subtitle">Scan QR code di bawah dengan HP kamu untuk melihat dan menyimpan foto secara langsung.</p>
+        <p class="subtitle">Scan QR code di bawah dengan HP untuk melihat dan menyimpan fotomu.</p>
       </div>
 
       <div id="qr-section">
         <div id="qr-box">
           <div id="qr-loading">
             <div class="spin"></div>
-            <div class="spin-txt">Mengupload…</div>
+            <div class="spin-txt">Mengupload foto…</div>
           </div>
         </div>
         <p class="qr-caption"><strong>Scan &amp; Download</strong><br/>Arahkan kamera HP ke QR code ini</p>
@@ -747,98 +586,78 @@
       <div id="upload-error"></div>
 
       <div id="modal-actions">
-        <button class="m-btn" id="btn-modal-close">✕ Tutup</button>
         <button class="m-btn" id="btn-modal-retake">📸 Foto Lagi</button>
+        <button class="m-btn" id="btn-modal-close">✕ Tutup</button>
       </div>
     </div>
 
   </div>
 </div>
 
-<!-- Screen transition cover -->
 <div id="transition-cover"></div>
-
-<!-- Hidden merge canvas -->
 <canvas id="capture-canvas"></canvas>
 
 
 <script>
-/* ═══════════════════════════════════════════
-   CONFIG — UPDATE SESUAI KEBUTUHAN
-═══════════════════════════════════════════ */
+/* ═══════════════════════════════
+   CONFIG
+═══════════════════════════════ */
 const CFG = {
-  // ⚠️  Ganti dengan URL Google Apps Script Web App kamu
-  GAS_URL:        'https://script.google.com/macros/s/AKfycbwQE_UdDgl_7yBLLkxj5aigUV_fCknM4XN3ZCWPcVdjIxBT1NugIL8REdjJZ99-oPLn/exec',
-
-  // Pilihan timer (detik)
-  TIMER_OPTIONS:  [3, 5, 10],
-
-  // Kualitas output (0.0–1.0)
-  IMG_QUALITY:    0.92,
-
-  // Resolusi canvas output (landscape)
-  OUT_W:          1920,
-  OUT_H:          1080,
+  GAS_URL:       'https://script.google.com/macros/s/AKfycbzd4rlR7zrjhW4tgiPbenaOOAwIHMun5zG3RnpHLy4UnnCBLfYVfu-un6LZaVtqXg/exec',
+  TIMER_OPTIONS: [3, 5, 10],
+  IMG_QUALITY:   0.92,
+  OUT_W:         1920,
+  OUT_H:         1080,
 };
 
-
-/* ═══════════════════════════════════════════
+/* ═══════════════════════════════
    STATE
-═══════════════════════════════════════════ */
-let selectedFrameSrc   = '';       // '' = no frame
+═══════════════════════════════ */
+let selectedFrameSrc   = '';
 let selectedFrameLabel = 'Tanpa Frame';
 let videoStream        = null;
-let facingMode         = 'user';   // 'user' | 'environment'
-let timerIdx           = 0;        // index into CFG.TIMER_OPTIONS
+let facingMode         = 'user';
+let timerIdx           = 0;
 let isBusy             = false;
 
-
-/* ═══════════════════════════════════════════
+/* ═══════════════════════════════
    DOM
-═══════════════════════════════════════════ */
-const screenSelect  = document.getElementById('screen-select');
-const screenCamera  = document.getElementById('screen-camera');
-
-const frameCards    = document.querySelectorAll('.frame-card');
-const selInfoName   = document.getElementById('sel-info-name');
-const btnStart      = document.getElementById('btn-start-session');
-
-const video         = document.getElementById('video');
-const frameLive     = document.getElementById('frame-live');
-const camFrameName  = document.getElementById('cam-frame-name');
-const btnBack       = document.getElementById('btn-back');
-const btnShutter    = document.getElementById('btn-shutter');
-const btnFlip       = document.getElementById('btn-flip');
-const btnTimerToggle= document.getElementById('btn-timer-toggle');
-const timerIcon     = document.getElementById('timer-icon');
-const camError      = document.getElementById('cam-error');
-const btnRetryCam   = document.getElementById('btn-retry-cam');
-
-const countdownNum  = document.getElementById('countdown-num');
-const flashEl       = document.getElementById('flash');
-const captureCanvas = document.getElementById('capture-canvas');
-
-const modalOverlay  = document.getElementById('modal-overlay');
-const resultImg     = document.getElementById('result-img');
-const qrBox         = document.getElementById('qr-box');
-const uploadError   = document.getElementById('upload-error');
-
+═══════════════════════════════ */
+const screenSelect   = document.getElementById('screen-select');
+const screenCamera   = document.getElementById('screen-camera');
+const frameCards     = document.querySelectorAll('.frame-card');
+const selInfoName    = document.getElementById('sel-info-name');
+const btnStart       = document.getElementById('btn-start-session');
+const video          = document.getElementById('video');
+const frameLive      = document.getElementById('frame-live');
+const camFrameName   = document.getElementById('cam-frame-name');
+const btnBack        = document.getElementById('btn-back');
+const btnShutter     = document.getElementById('btn-shutter');
+const btnFlip        = document.getElementById('btn-flip');
+const btnTimerToggle = document.getElementById('btn-timer-toggle');
+const timerIcon      = document.getElementById('timer-icon');
+const camError       = document.getElementById('cam-error');
+const btnRetryCam    = document.getElementById('btn-retry-cam');
+const countdownNum   = document.getElementById('countdown-num');
+const flashEl        = document.getElementById('flash');
+const captureCanvas  = document.getElementById('capture-canvas');
+const modalOverlay   = document.getElementById('modal-overlay');
+const resultImg      = document.getElementById('result-img');
+const qrBox          = document.getElementById('qr-box');
+const uploadError    = document.getElementById('upload-error');
 const btnModalClose  = document.getElementById('btn-modal-close');
 const btnModalRetake = document.getElementById('btn-modal-retake');
 const cover          = document.getElementById('transition-cover');
 
-
-/* ═══════════════════════════════════════════
-   SCREEN 1 — FRAME SELECTION LOGIC
-═══════════════════════════════════════════ */
+/* ═══════════════════════════════
+   FRAME SELECTION
+═══════════════════════════════ */
 frameCards.forEach(card => {
   card.addEventListener('click', () => {
     frameCards.forEach(c => c.classList.remove('selected'));
     card.classList.add('selected');
-
     selectedFrameSrc   = card.dataset.frame || '';
     selectedFrameLabel = card.dataset.label || 'Tanpa Frame';
-
     selInfoName.textContent = selectedFrameLabel;
     btnStart.disabled = false;
   });
@@ -849,10 +668,9 @@ btnStart.addEventListener('click', () => {
   goToCamera();
 });
 
-
-/* ═══════════════════════════════════════════
-   SCREEN TRANSITIONS
-═══════════════════════════════════════════ */
+/* ═══════════════════════════════
+   TRANSITIONS
+═══════════════════════════════ */
 function fadeTransition(fn) {
   cover.classList.add('fade-in');
   setTimeout(() => {
@@ -879,15 +697,13 @@ function goToSelect() {
   });
 }
 
-
-/* ═══════════════════════════════════════════
-   CAMERA INIT / STOP
-═══════════════════════════════════════════ */
+/* ═══════════════════════════════
+   CAMERA
+═══════════════════════════════ */
 async function startCamera() {
   camError.classList.remove('show');
   btnShutter.disabled = true;
 
-  // Apply frame overlay
   if (selectedFrameSrc) {
     frameLive.src = selectedFrameSrc;
     frameLive.style.display = 'block';
@@ -898,24 +714,14 @@ async function startCamera() {
   camFrameName.textContent = selectedFrameLabel;
 
   try {
-    const constraints = {
-      video: {
-        facingMode: facingMode,
-        width:  { ideal: 1920 },
-        height: { ideal: 1080 },
-      },
+    if (videoStream) videoStream.getTracks().forEach(t => t.stop());
+    videoStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode, width: { ideal: 1920 }, height: { ideal: 1080 } },
       audio: false,
-    };
-
-    // Stop any existing stream
-    if (videoStream) { videoStream.getTracks().forEach(t => t.stop()); }
-
-    videoStream = await navigator.mediaDevices.getUserMedia(constraints);
+    });
     video.srcObject = videoStream;
-
     await new Promise(resolve => { video.onloadedmetadata = resolve; });
     btnShutter.disabled = false;
-
   } catch (err) {
     console.error('Camera error:', err);
     camError.classList.add('show');
@@ -930,10 +736,9 @@ function stopCamera() {
   video.srcObject = null;
 }
 
-
-/* ═══════════════════════════════════════════
-   BACK BUTTON
-═══════════════════════════════════════════ */
+/* ═══════════════════════════════
+   CONTROLS
+═══════════════════════════════ */
 btnBack.addEventListener('click', () => {
   if (isBusy) return;
   closeModal();
@@ -942,34 +747,21 @@ btnBack.addEventListener('click', () => {
 
 btnRetryCam.addEventListener('click', () => startCamera());
 
-
-/* ═══════════════════════════════════════════
-   TIMER TOGGLE
-═══════════════════════════════════════════ */
 btnTimerToggle.addEventListener('click', () => {
   timerIdx = (timerIdx + 1) % CFG.TIMER_OPTIONS.length;
-  const secs = CFG.TIMER_OPTIONS[timerIdx];
-  timerIcon.textContent = secs;
+  timerIcon.textContent = CFG.TIMER_OPTIONS[timerIdx];
 });
 
-function currentTimer() { return CFG.TIMER_OPTIONS[timerIdx]; }
-
-
-/* ═══════════════════════════════════════════
-   FLIP CAMERA
-═══════════════════════════════════════════ */
 btnFlip.addEventListener('click', async () => {
   if (isBusy) return;
   facingMode = facingMode === 'user' ? 'environment' : 'user';
-  // Mirror effect only for front cam
   video.style.transform = facingMode === 'user' ? 'scaleX(-1)' : 'scaleX(1)';
   await startCamera();
 });
 
-
-/* ═══════════════════════════════════════════
+/* ═══════════════════════════════
    CAPTURE FLOW
-═══════════════════════════════════════════ */
+═══════════════════════════════ */
 btnShutter.addEventListener('click', () => {
   if (isBusy || !videoStream) return;
   captureFlow();
@@ -979,32 +771,22 @@ async function captureFlow() {
   isBusy = true;
   btnShutter.disabled = true;
 
-  // Countdown
-  await runCountdown(currentTimer());
-
-  // Shutter flash
+  await runCountdown(CFG.TIMER_OPTIONS[timerIdx]);
   triggerFlash();
-
-  // Merge video + frame onto canvas
   const dataUri = mergeCapture();
-
-  // Show modal immediately with photo
   openModal(dataUri);
 
-  // Upload & generate QR asynchronously
   try {
     const url = await uploadToGAS(dataUri);
     renderQR(url);
   } catch (err) {
-    showError(err.message || 'Upload gagal. Coba lagi.');
+    showUploadError(err.message || 'Upload gagal. Coba lagi.');
   }
 
   isBusy = false;
   btnShutter.disabled = false;
 }
 
-
-/* ─── Countdown ─── */
 function runCountdown(seconds) {
   return new Promise(resolve => {
     let n = seconds;
@@ -1022,21 +804,17 @@ function runCountdown(seconds) {
   });
 }
 
-/* ─── Flash ─── */
 function triggerFlash() {
   flashEl.classList.add('pop');
   setTimeout(() => flashEl.classList.remove('pop'), 220);
 }
 
-/* ─── Merge canvas ─── */
 function mergeCapture() {
   const W = CFG.OUT_W, H = CFG.OUT_H;
   captureCanvas.width  = W;
   captureCanvas.height = H;
-
   const ctx = captureCanvas.getContext('2d');
 
-  // Draw video (cover-fit, mirrored for front cam)
   const vw = video.videoWidth  || video.clientWidth;
   const vh = video.videoHeight || video.clientHeight;
   const sc = Math.max(W / vw, H / vh);
@@ -1045,16 +823,13 @@ function mergeCapture() {
 
   ctx.save();
   if (facingMode === 'user') {
-    // Mirror to match preview
-    ctx.translate(W, 0);
-    ctx.scale(-1, 1);
+    ctx.translate(W, 0); ctx.scale(-1, 1);
     ctx.drawImage(video, dx, dy, vw * sc, vh * sc);
   } else {
     ctx.drawImage(video, dx, dy, vw * sc, vh * sc);
   }
   ctx.restore();
 
-  // Draw frame PNG on top
   if (selectedFrameSrc && frameLive.complete && frameLive.naturalWidth > 0) {
     ctx.drawImage(frameLive, 0, 0, W, H);
   }
@@ -1062,13 +837,11 @@ function mergeCapture() {
   return captureCanvas.toDataURL('image/jpeg', CFG.IMG_QUALITY);
 }
 
-
-/* ═══════════════════════════════════════════
+/* ═══════════════════════════════
    MODAL
-═══════════════════════════════════════════ */
+═══════════════════════════════ */
 function openModal(dataUri) {
   resultImg.src = dataUri;
-  // Reset QR area
   qrBox.innerHTML = `
     <div id="qr-loading">
       <div class="spin"></div>
@@ -1085,91 +858,52 @@ function closeModal() {
 }
 
 btnModalClose.addEventListener('click', closeModal);
+btnModalRetake.addEventListener('click', closeModal);
 
-btnModalRetake.addEventListener('click', () => {
-  closeModal();
-  // Stay on camera screen, ready for next shot
-});
-
-
-/* ═══════════════════════════════════════════
-   UPLOAD TO GOOGLE APPS SCRIPT
-═══════════════════════════════════════════ */
+/* ═══════════════════════════════
+   UPLOAD
+═══════════════════════════════ */
 async function uploadToGAS(dataUri) {
-  const base64   = dataUri.split(',')[1];
-  const filename = `ArRahmah_${Date.now()}.jpg`;
-
-  // ── JSONP: satu-satunya cara bypass CORS ke GAS tanpa server proxy ──
-  // Kirim data via GET + <script> tag → GAS balas dengan callback(json)
-  // Batasan: URL panjang (base64 besar). Untuk foto JPEG compressed ini aman.
-  return new Promise((resolve, reject) => {
-    const cbName = `_cb_${Date.now()}_${Math.floor(Math.random()*9999)}`;
-    let   script = null;
-
-    const timer = setTimeout(() => {
-      cleanup();
-      reject(new Error('Timeout 60 detik — cek koneksi internet.'));
-    }, 60000);
-
-    window[cbName] = (data) => {
-      cleanup();
-      if (data && data.success && data.url) {
-        resolve(data.url);
-      } else {
-        reject(new Error((data && data.error) || 'Upload gagal'));
-      }
-    };
-
-    function cleanup() {
-      clearTimeout(timer);
-      delete window[cbName];
-      if (script && script.parentNode) script.parentNode.removeChild(script);
-    }
-
-    // Build URL — GAS doGet menerima semua param via e.parameter
-    const params = new URLSearchParams({
+  const base64 = dataUri.split(',')[1];
+  const resp = await fetch(CFG.GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
       imageData: base64,
       mimeType:  'image/jpeg',
-      filename:  filename,
-      callback:  cbName,
-    });
-
-    script     = document.createElement('script');
-    script.src = CFG.GAS_URL + '?' + params.toString();
-    script.onerror = () => {
-      cleanup();
-      reject(new Error('Gagal memuat script upload. Cek koneksi.'));
-    };
-    document.head.appendChild(script);
+      filename:  `ArRahmah_${Date.now()}.jpg`,
+    }),
   });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const data = await resp.json();
+  if (!data.success || !data.url) throw new Error(data.error || 'Tidak ada URL dari server');
+  return data.url;
 }
 
-
-/* ═══════════════════════════════════════════
+/* ═══════════════════════════════
    QR CODE
-═══════════════════════════════════════════ */
+═══════════════════════════════ */
 function renderQR(url) {
   qrBox.innerHTML = '';
   new QRCode(qrBox, {
     text:         url,
-    width:        144,
-    height:       144,
+    width:        140,
+    height:       140,
     colorDark:    '#0B1F2E',
     colorLight:   '#FFFFFF',
     correctLevel: QRCode.CorrectLevel.H,
   });
 }
 
-function showError(msg) {
-  qrBox.innerHTML = '<div style="font-size:2.2rem">⚠️</div>';
+function showUploadError(msg) {
+  qrBox.innerHTML = '<div style="font-size:2rem">⚠️</div>';
   uploadError.textContent = '⚠️ ' + msg;
   uploadError.classList.add('show');
 }
 
-
-/* ═══════════════════════════════════════════
-   VISIBILITY — pause stream when tab hidden
-═══════════════════════════════════════════ */
+/* ═══════════════════════════════
+   VISIBILITY
+═══════════════════════════════ */
 document.addEventListener('visibilitychange', () => {
   if (!videoStream) return;
   videoStream.getTracks().forEach(t => { t.enabled = !document.hidden; });
